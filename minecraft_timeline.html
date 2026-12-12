@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft Timeline | EliWeg22</title>
+  <link rel="icon" type="image/png" href="https://eliweg22.github.io/bar.png" />
+  <style>
+    :root {
+      --bg-main: #0b0d12;
+      --bg-card: #141720;
+      --bg-card-hover: #1b1f2b;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+
+      /* Update-Typ Farben */
+      --color-major: #10b981;
+      --color-drop: #38bdf8;
+      --color-minor: #9ca3af;
+      --color-event: #f59e0b;
+      --color-upcoming: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    /* Obere Navigationsleiste */
+    .topbar {
+      width: 100%;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .home-btn {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      text-decoration: none;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .home-btn:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .home-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent);
+    }
+
+    .site-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: contain;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    /* Hauptbereich */
+    .content-container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+      flex: 1;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .page-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Steuerungsleiste (Editionen, Filter & Suche) */
+    .controls-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .edition-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .edition-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .edition-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-input {
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      min-width: 220px;
+      flex: 1;
+      max-width: 320px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .filter-chip.active {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: var(--bg-card-hover);
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Timeline Struktur */
+    .timeline-wrapper {
+      position: relative;
+      padding-left: 28px;
+    }
+
+    .timeline-wrapper::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--border-subtle) 15%, var(--border-subtle));
+    }
+
+    .year-group {
+      margin-bottom: 32px;
+    }
+
+    .year-header {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .year-header::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid var(--bg-main);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .year-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .year-ago {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .entries-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Update-Karte */
+    .entry-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .entry-card:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .entry-icon {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .entry-icon-placeholder {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .entry-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .entry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .type-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .type-major { color: var(--color-major); background: rgba(16, 185, 129, 0.12); }
+    .type-drop { color: var(--color-drop); background: rgba(56, 189, 248, 0.12); }
+    .type-minor { color: var(--color-minor); background: rgba(156, 163, 175, 0.12); }
+    .type-event { color: var(--color-event); background: rgba(245, 158, 11, 0.12); }
+    .type-upcoming { color: var(--color-upcoming); background: rgba(168, 85, 247, 0.12); }
+
+    .entry-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .entry-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .entry-subtitle {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .entry-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Lade- & Fehlerzustand */
+    .status-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--border-subtle);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Detail-Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.8);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 620px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      border-color: var(--accent);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-right: 36px;
+    }
+
+    .modal-header img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      padding: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .modal-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .modal-section h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feature-list li {
+      font-size: 0.92rem;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .feature-list li::before {
+      content: "•";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    .fun-fact-box {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      margin-top: 14px;
+    }
+
+    .wiki-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 18px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: opacity 0.2s ease;
+    }
+
+    .wiki-link:hover {
+      opacity: 0.9;
+    }
+
+    .credits-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .credits-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .credits-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Oben links: Haus-Knopf, rechts daneben das Logo -->
+  <header class="topbar">
+    <div class="nav-left">
+      <a href="https://eliweg22.github.io/" class="home-btn" title="Startseite" aria-label="Startseite">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path>
+        </svg>
+      </a>
+      <img
+        src="logo.png"
+        alt="Logo"
+        class="site-logo"
+        onerror="this.style.visibility='hidden'"
+      />
+    </div>
+    <div class="live-badge" title="Bezieht Daten direkt aus dem offiziellen minecraft-timeline.github.io Repository">
+      <span class="live-dot"></span>
+      <span>Auto-Sync aktiv</span>
+    </div>
+  </header>
+
+  <!-- Hauptbereich -->
+  <main class="content-container">
+    <div class="page-header">
+      <h1 class="page-title">Minecraft Timeline</h1>
+      <p class="page-subtitle">Alle Updates, Game Drops und Meilensteine – automatisch synchronisiert mit minecraft-timeline.github.io</p>
+    </div>
+
+    <!-- Filter & Editionen -->
+    <section class="controls-panel">
+      <div class="controls-top">
+        <div class="edition-tabs" role="tablist">
+          <button class="edition-btn active" data-edition="java">Java Edition</button>
+          <button class="edition-btn" data-edition="bedrock">Bedrock Edition</button>
+        </div>
+
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Nach Version, Name oder Feature suchen..."
+        />
+      </div>
+
+      <div class="filter-chips">
+        <button class="filter-chip active" data-type="major">
+          <span class="chip-dot" style="background: var(--color-major);"></span>
+          Major Updates
+        </button>
+        <button class="filter-chip active" data-type="drop">
+          <span class="chip-dot" style="background: var(--color-drop);"></span>
+          Game Drops
+        </button>
+        <button class="filter-chip" data-type="minor">
+          <span class="chip-dot" style="background: var(--color-minor);"></span>
+          Minor Updates
+        </button>
+        <button class="filter-chip active" data-type="event">
+          <span class="chip-dot" style="background: var(--color-event);"></span>
+          Events
+        </button>
+        <button class="filter-chip active" data-type="upcoming">
+          <span class="chip-dot" style="background: var(--color-upcoming);"></span>
+          Upcoming
+        </button>
+      </div>
+    </section>
+
+    <!-- Timeline Container -->
+    <div id="timelineContainer">
+      <div class="status-box">
+        <div class="spinner"></div>
+        <p>Lade aktuelle Minecraft-Timeline-Daten von GitHub...</p>
+      </div>
+    </div>
+
+    <footer class="credits-footer">
+      <span>Datenquelle: <a href="https://minecraft-timeline.github.io/" target="_blank" rel="noopener">minecraft-timeline.github.io</a> (Henrique Colini &amp; Contributors)</span>
+      <span>Nicht offiziell mit Mojang oder Microsoft verbunden.</span>
+    </footer>
+  </main>
+
+  <!-- Detail-Modal beim Klick auf ein Update -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="Schließen">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const REPO_RAW_BASE = "https://raw.githubusercontent.com/minecraft-timeline/minecraft-timeline.github.io/master";
+    const SITE_ASSET_BASE = "https://minecraft-timeline.github.io";
+
+    const state = {
+      edition: "java",
+      filters: {
+        major: true,
+        drop: true,
+        minor: false,
+        event: true,
+        upcoming: true
+      },
+      search: "",
+      cache: {}
+    };
+
+    const TYPE_LABELS = {
+      major: "Major Update",
+      drop: "Game Drop",
+      minor: "Minor Update",
+      event: "Event",
+      upcoming: "Upcoming"
+    };
+
+    /**
+     * Parst die TypeScript-Datendateien (majors.ts, drops.ts, etc.) direkt aus dem GitHub-Repo.
+     * Dadurch aktualisiert sich die Seite automatisch bei jedem Commit auf minecraft-timeline.github.io.
+     */
+    function parseTsArray(tsSource, defaultType, isUpcoming = false) {
+      let cleaned = tsSource
+        .replace(/^\s*import\s+.*?;\s*$/gm, "")
+        .replace(/export\s+default\s+/g, "")
+        .replace(/export\s+const\s+\w+\s*(?::[^=]+)?=\s*/g, "")
+        .replace(/\s+satisfies\s+[^;]+/g, "")
+        .replace(/\s+as\s+(?:const|Version\[\]|NaiveVersion\[\]|Edition)/g, "")
+        .trim();
+
+      if (cleaned.endsWith(";")) {
+        cleaned = cleaned.slice(0, -1);
+      }
+
+      const arrayStart = cleaned.indexOf("[");
+      const arrayEnd = cleaned.lastIndexOf("]");
+      if (arrayStart === -1 || arrayEnd === -1) return [];
+
+      const arrayCode = cleaned.slice(arrayStart, arrayEnd + 1);
+      const parsed = new Function(`return (${arrayCode});`)();
+
+      return parsed.map((item) => ({
+        ...item,
+        type: isUpcoming ? "upcoming" : (item.type || defaultType),
+        isUpcoming
+      }));
+    }
+
+    async function fetchEditionData(edition) {
+      if (state.cache[edition]) {
+        return state.cache[edition];
+      }
+
+      const files = [
+        { name: "majors.ts", type: "major", upcoming: false },
+        { name: "drops.ts", type: "drop", upcoming: false },
+        { name: "minors.ts", type: "minor", upcoming: false },
+        { name: "events.ts", type: "event", upcoming: false },
+        { name: "upcomings.ts", type: "upcoming", upcoming: true }
+      ];
+
+      const results = await Promise.all(
+        files.map(async (f) => {
+          const url = `${REPO_RAW_BASE}/src/lib/editions/${edition}/${f.name}?t=${Math.floor(Date.now() / 60000)}`;
+          const res = await fetch(url);
+          if (!res.ok) return [];
+          const text = await res.text();
+          return parseTsArray(text, f.type, f.upcoming);
+        })
+      );
+
+      const allEntries = results.flat();
+      state.cache[edition] = allEntries;
+      return allEntries;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return "";
+      const cleanDate = dateStr.split("T")[0];
+      const parts = cleanDate.split("-");
+      if (parts.length !== 3) return cleanDate;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function getIconUrl(iconPath) {
+      if (!iconPath) return null;
+      if (iconPath.startsWith("http")) return iconPath;
+      const normalized = iconPath.replace(/^\/+/, "");
+      if (normalized.startsWith("versions/")) {
+        return `${SITE_ASSET_BASE}/${normalized}`;
+      }
+      return `${SITE_ASSET_BASE}/versions/${normalized}`;
+    }
+
+    function resolveWikiUrl(learnMore) {
+      if (!learnMore) return null;
+      if (learnMore.startsWith("@")) {
+        return `https://minecraft.wiki/w/${encodeURIComponent(learnMore.slice(1))}`;
+      }
+      return learnMore;
+    }
+
+    function renderTimeline(entries) {
+      const container = document.getElementById("timelineContainer");
+      const query = state.search.trim().toLowerCase();
+
+      const filtered = entries.filter((item) => {
+        if (!state.filters[item.type]) return false;
+        if (!query) return true;
+
+        const haystack = [
+          item.title,
+          item.subtitle,
+          item.description,
+          item.funFact,
+          ...(item.mainFeatures || []).map((f) => f.text),
+          ...(item.minorFeatures || []).map((f) => f.text)
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="status-box">
+            <p>Keine Einträge für deine aktuellen Filter gefunden.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const released = filtered
+        .filter((e) => !e.isUpcoming && e.date)
+        .sort((a, b) => b.date.localeCompare(a.date));
+      const upcomings = filtered.filter((e) => e.isUpcoming || !e.date);
+
+      const groups = [];
+      if (upcomings.length > 0) {
+        groups.push({ year: "Zukunft", label: "Angekündigt", items: upcomings });
+      }
+
+      const currentYear = new Date().getFullYear();
+      const byYear = new Map();
+
+      for (const item of released) {
+        const year = item.date.slice(0, 4);
+        if (!byYear.has(year)) byYear.set(year, []);
+        byYear.get(year).push(item);
+      }
+
+      for (const [year, items] of byYear.entries()) {
+        const diff = currentYear - parseInt(year, 10);
+        const agoLabel = diff === 0 ? "Dieses Jahr" : diff === 1 ? "Vor 1 Jahr" : `Vor ${diff} Jahren`;
+        groups.push({ year, label: agoLabel, items });
+      }
+
+      container.innerHTML = `<div class="timeline-wrapper">
+        ${groups
+          .map(
+            (group) => `
+          <section class="year-group">
+            <div class="year-header">
+              <h2 class="year-title">${group.year}</h2>
+              <span class="year-ago">${group.label}</span>
+            </div>
+            <div class="entries-grid">
+              ${group.items.map((item) => renderCard(item)).join("")}
+            </div>
+          </section>
+        `
+          )
+          .join("")}
+      </div>`;
+
+      const orderedItems = groups.flatMap((g) => g.items);
+      container.querySelectorAll(".entry-card").forEach((cardEl, i) => {
+        cardEl.onclick = () => openModal(orderedItems[i]);
+      });
+    }
+
+    function renderCard(item) {
+      const iconUrl = getIconUrl(item.icon);
+      const displayTitle = item.title || item.subtitle || "Unbenanntes Update";
+      const displaySubtitle = item.title && item.subtitle ? item.subtitle : "";
+      const dateText = item.isUpcoming
+        ? item.possibleDate || "Datum unbekannt"
+        : formatDate(item.date);
+
+      const iconHtml = iconUrl
+        ? `<img src="${iconUrl}" alt="" class="entry-icon" loading="lazy" onerror="this.outerHTML='<div class=\\'entry-icon-placeholder\\'>MC</div>'" />`
+        : `<div class="entry-icon-placeholder">${(item.subtitle || "MC").slice(0, 5)}</div>`;
+
+      return `
+        <article class="entry-card">
+          ${iconHtml}
+          <div class="entry-body">
+            <div class="entry-meta">
+              <span class="type-badge type-${item.type}">${TYPE_LABELS[item.type] || item.type}</span>
+              <span class="entry-date">${dateText}</span>
+            </div>
+            <div class="entry-title-row">
+              <h3 class="entry-title">${escapeHtml(displayTitle)}</h3>
+              ${displaySubtitle ? `<span class="entry-subtitle">${escapeHtml(displaySubtitle)}</span>` : ""}
+            </div>
+            ${item.description ? `<p class="entry-desc">${escapeHtml(item.description)}</p>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function openModal(item) {
+      const modal = document.getElementById("detailModal");
+      const content = document.getElementById("modalContent");
+      const iconUrl = getIconUrl(item.icon);
+      const wikiUrl = resolveWikiUrl(item.learnMore);
+      const displayTitle = item.title || item.subtitle || "Details";
+      const displaySubtitle = item.title && item.subtitle ? item.subtitle : "";
+      const dateText = item.isUpcoming
+        ? item.possibleDate || "Geplant"
+        : formatDate(item.date);
+
+      content.innerHTML = `
+        <div class="modal-header">
+          ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none'" />` : ""}
+          <div>
+            <div class="entry-meta">
+              <span class="type-badge type-${item.type}">${TYPE_LABELS[item.type] || item.type}</span>
+              <span class="entry-date">${dateText}</span>
+            </div>
+            <h2 class="entry-title" style="font-size: 1.35rem; margin-top: 4px;">
+              ${escapeHtml(displayTitle)}
+              ${displaySubtitle ? `<span class="entry-subtitle">(${escapeHtml(displaySubtitle)})</span>` : ""}
+            </h2>
+          </div>
+        </div>
+
+        ${item.description ? `<p style="color: var(--text-main); margin-bottom: 10px;">${escapeHtml(item.description)}</p>` : ""}
+        ${item.longDescription ? `<p style="color: var(--text-muted); font-size: 0.92rem;">${escapeHtml(item.longDescription)}</p>` : ""}
+
+        ${item.funFact ? `
+          <div class="fun-fact-box">
+            <strong>Fun Fact:</strong> ${escapeHtml(item.funFact)}
+          </div>
+        ` : ""}
+
+        ${item.mainFeatures && item.mainFeatures.length > 0 ? `
+          <div class="modal-section">
+            <h4>Haupt-Features</h4>
+            <ul class="feature-list">
+              ${item.mainFeatures.map((f) => `<li>${escapeHtml(f.text)}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+
+        ${item.minorFeatures && item.minorFeatures.length > 0 ? `
+          <div class="modal-section">
+            <h4>Weitere Neuerungen</h4>
+            <ul class="feature-list">
+              ${item.minorFeatures.map((f) => `<li>${escapeHtml(f.text)}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+
+        ${wikiUrl ? `
+          <a href="${wikiUrl}" target="_blank" rel="noopener" class="wiki-link">
+            Im Minecraft Wiki öffnen &rarr;
+          </a>
+        ` : ""}
+      `;
+
+      modal.classList.add("open");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadAndRender() {
+      const container = document.getElementById("timelineContainer");
+      try {
+        const entries = await fetchEditionData(state.edition);
+        renderTimeline(entries);
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `
+          <div class="status-box">
+            <p style="color: #f87171; margin-bottom: 8px;">Fehler beim Laden der Timeline-Daten.</p>
+            <p style="font-size: 0.85rem;">Bitte prüfe deine Internetverbindung oder lade die Seite neu.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Event-Listener initialisieren
+    document.querySelectorAll(".edition-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".edition-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.edition = btn.dataset.edition;
+        document.getElementById("timelineContainer").innerHTML = `
+          <div class="status-box">
+            <div class="spinner"></div>
+            <p>Lade ${state.edition === "java" ? "Java" : "Bedrock"} Edition...</p>
+          </div>
+        `;
+        loadAndRender();
+      });
+    });
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const type = chip.dataset.type;
+        state.filters[type] = !state.filters[type];
+        chip.classList.toggle("active", state.filters[type]);
+        if (state.cache[state.edition]) {
+          renderTimeline(state.cache[state.edition]);
+        }
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      if (state.cache[state.edition]) {
+        renderTimeline(state.cache[state.edition]);
+      }
+    });
+
+    document.getElementById("modalClose").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.remove("open");
+    });
+
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target.id === "detailModal") {
+        e.target.classList.remove("open");
+      }
+    });
+
+    // Start
+    loadAndRender();
+  </script>
+</body>
+</html>
